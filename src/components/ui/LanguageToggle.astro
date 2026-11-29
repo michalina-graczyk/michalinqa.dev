@@ -1,0 +1,76 @@
+---
+import { Icon } from "astro-icon/components";
+import {
+  getLang,
+  languages,
+  translatePath,
+  useTranslations,
+  type Lang,
+} from "@i18n/utils";
+
+const currentLang = getLang(Astro.currentLocale);
+const t = useTranslations(currentLang);
+const codes = Object.keys(languages) as Lang[];
+---
+
+<div
+  data-testid="language-toggle"
+  class="flex min-h-[44px] items-center"
+  role="group"
+  aria-label={t("lang.switchTo")}
+>
+  <!-- A bordered segmented control with a globe icon, so it does not read
+       as part of the theme switch next to it. -->
+  <div
+    class="flex items-center gap-0.5 rounded-full border border-black/20 p-0.5 font-mono text-xs dark:border-white/30"
+  >
+    <Icon
+      name="mdi:web"
+      class="mx-1 h-4 w-4 text-black dark:text-white"
+      aria-hidden="true"
+    />
+  {
+    codes.map((code) => {
+      const isCurrent = code === currentLang;
+      return (
+        <>
+          {isCurrent ? (
+            <span
+              data-testid={`language-toggle-${code}`}
+              aria-current="true"
+              lang={code}
+              class="rounded-full bg-orange px-2 py-1 font-bold text-white uppercase"
+            >
+              {code}
+            </span>
+          ) : (
+            <a
+              href={translatePath(Astro.url.pathname, code)}
+              hreflang={code}
+              lang={code}
+              aria-label={t("lang.switchTo")}
+              data-testid={`language-toggle-${code}`}
+              data-language-switch={code}
+              class="language-switch inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full px-2 text-black uppercase transition-colors duration-200 hover:text-orange motion-reduce:transition-none dark:text-white dark:hover:text-orange"
+            >
+              {code}
+            </a>
+          )}
+        </>
+      );
+    })
+  }
+  </div>
+</div>
+
+<script>
+  // Keep the visitor on the same section after the switch
+  // (for example /#offers to /en/#offers).
+  document.querySelectorAll<HTMLAnchorElement>(".language-switch").forEach((link) => {
+    link.addEventListener("click", () => {
+      if (window.location.hash) {
+        link.hash = window.location.hash;
+      }
+    });
+  });
+</script>

@@ -64,8 +64,8 @@ test.describe("Page Navigation", () => {
       if (isMobile) {
         const menuIcon = page.locator("#astronav-menu");
         await expect(menuIcon).toBeVisible();
-        // Navigation links no longer have generic aria-label - use nav li a selector
-        const menuItems = page.locator("nav ul li a");
+        // Count menu items only. The language toggle link is not a menu item.
+        const menuItems = page.locator("nav ul li a.nav-item");
         await expect(menuItems).toHaveCount(5);
       }
     });

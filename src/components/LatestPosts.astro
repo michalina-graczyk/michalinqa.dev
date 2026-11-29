@@ -1,14 +1,14 @@
 ---
 import SectionTitle from "@components/ui/SectionTitle.astro";
 import { Icon } from "astro-icon/components";
-import { getPublishedPosts, getLanguageFlag } from "@lib/blog";
+import { getPostsForLang, getLanguageFlag } from "@lib/blog";
+import { getLang, localizePath, useTranslations } from "@i18n/utils";
 
-const posts = await getPublishedPosts();
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
-// .toSorted() avoids mutating the array returned by getCollection (shared cache).
-const latestPosts = posts
-  .toSorted((a, b) => b.data.date.getTime() - a.data.date.getTime())
-  .slice(0, 3);
+// getPostsForLang() returns a new array sorted newest first.
+const latestPosts = (await getPostsForLang(lang)).slice(0, 3);
 ---
 
 <section
@@ -17,9 +17,9 @@ const latestPosts = posts
 >
   <div class="mx-auto w-full max-w-3xl px-4">
     <SectionTitle>
-    Z bloga
+    {t("blog.latestTitle")}
     <Fragment slot="subtitle">
-      Najnowsze wpisy o jakości, testach i LLM-ach
+      {t("blog.latestSubtitle")}
     </Fragment>
   </SectionTitle>
 
@@ -30,20 +30,20 @@ const latestPosts = posts
           <Icon name="mdi:pencil-outline" class="h-8 w-8 text-orange" />
         </div>
         <p class="text-lg text-gray-600 dark:text-gray-400">
-          Wkrótce pojawią się nowe artykuły. Zapraszam wkrótce!
+          {t("blog.empty")}
         </p>
       </div>
     ) : (
       <ul class="mt-4 divide-y divide-black/10 dark:divide-white/10">
-        {latestPosts.map((post, index) => {
-          const formattedDate = post.data.date.toLocaleDateString("pl-PL", {
+        {latestPosts.map(({ post, slug }, index) => {
+          const formattedDate = post.data.date.toLocaleDateString(t("meta.dateLocale"), {
             day: "2-digit",
             month: "2-digit",
             year: "numeric",
           });
           const isoDate = post.data.date.toISOString();
           const langLabel =
-            post.data.lang === "pl" ? "Wpis po polsku" : "Post in English";
+            post.data.lang === "pl" ? t("blog.postPl") : t("blog.postEn");
           const tags = (post.data.tags ?? []).slice(0, 3);
 
           return (
@@ -61,9 +61,9 @@ const latestPosts = posts
 
                 <h3 class="mb-2 text-xl font-bold text-black dark:text-white lg:text-2xl">
                   <a
-                    href={`/blog/${post.id}`}
+                    href={localizePath(`/blog/${slug}`, lang)}
                     data-blog-teaser-link
-                    data-slug={post.id}
+                    data-slug={slug}
                     data-position={index}
                     class="latest-post-title-link bg-no-repeat focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2"
                   >
@@ -92,11 +92,11 @@ const latestPosts = posts
 
       <div class="mt-6 flex justify-end">
         <a
-          href="/blog"
+          href={localizePath("/blog", lang)}
           data-blog-teaser-view-all
           class="latest-posts-view-all group inline-flex items-center gap-1 text-sm font-medium text-orange focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-orange focus-visible:ring-offset-2"
         >
-          Wszystkie wpisy
+          {t("blog.viewAll")}
           <Icon
             name="mdi:arrow-right"
             class="h-4 w-4 transition-transform duration-150 ease-out group-hover:translate-x-1 motion-reduce:transition-none motion-reduce:group-hover:translate-x-0"

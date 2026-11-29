@@ -2,6 +2,10 @@
 import heroImage from "@assets/images/hero.png";
 import { Image } from "astro:assets";
 import Button from "@components/ui/Button.astro";
+import { getLang, useTranslations } from "@i18n/utils";
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
 ---
 
 <section
@@ -13,8 +17,9 @@ import Button from "@components/ui/Button.astro";
       <h1
         class="mb-10 font-monospace text-3xl text-black [text-wrap:balance] dark:text-white lg:text-5xl"
       >
-        Cześć! Jestem <span class="text-orange">Michalina</span>, Engineering
-        Manager specjalizująca się w strategii jakości i testowania z AI.
+        {t("hero.greeting")} <span class="text-orange">Michalina</span>{
+          t("hero.headline")
+        }
       </h1>
     </div>
     <div class="mb-10">
@@ -25,7 +30,7 @@ import Button from "@components/ui/Button.astro";
         name="see how I can help"
         href="#about"
       >
-        Sprawdź, jak mogę pomóc
+        {t("hero.cta")}
       </Button>
     </div>
   </div>
@@ -35,7 +40,7 @@ import Button from "@components/ui/Button.astro";
   >
     <Image
       src={heroImage}
-      alt="Coding girl"
+      alt={t("hero.imgAlt")}
       layout="constrained"
       width={600}
       priority

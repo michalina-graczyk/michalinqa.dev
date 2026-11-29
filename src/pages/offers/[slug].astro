@@ -1,25 +1,14 @@
 ---
-import OfferLayout from "@layouts/OfferLayout.astro";
-import { getCollection, render } from "astro:content";
+import OfferPage from "@views/OfferPage.astro";
+import { getOffersForLang } from "@lib/offers";
 
 export async function getStaticPaths() {
-  const offers = await getCollection("offers");
-  return offers.map((offer) => ({
-    params: { slug: offer.id },
+  const offers = await getOffersForLang("pl");
+  return offers.map(({ offer, slug }) => ({
+    params: { slug },
     props: { offer },
   }));
 }
-
-const { offer } = Astro.props;
-const { Content } = await render(offer);
 ---
 
-<OfferLayout
-  title={offer.data.title}
-  description={offer.data.description}
-  tags={offer.data.tags}
-  mode={offer.data.mode}
-  waitlistSubject={offer.data.waitlistSubject}
->
-  <Content />
-</OfferLayout>
+<OfferPage {...Astro.props} />

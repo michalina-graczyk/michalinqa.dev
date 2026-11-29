@@ -7,7 +7,22 @@ import { defineConfig, envField } from "astro/config";
 // https://astro.build/config
 export default defineConfig({
   site: "https://michalinqa.dev/",
-  integrations: [mdx(), icon(), sitemap()],
+  // Polish stays at the root URLs. English lives under /en/.
+  i18n: {
+    locales: ["pl", "en"],
+    defaultLocale: "pl",
+    routing: { prefixDefaultLocale: false },
+  },
+  integrations: [
+    mdx(),
+    icon(),
+    sitemap({
+      i18n: {
+        defaultLocale: "pl",
+        locales: { pl: "pl-PL", en: "en-US" },
+      },
+    }),
+  ],
   image: {
     responsiveStyles: true,
   },

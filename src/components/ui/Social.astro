@@ -1,11 +1,13 @@
 ---
 import { Icon } from "astro-icon/components";
+import { getLang, useTranslations } from "@i18n/utils";
 
 export interface Props {
   socials?: { name: string; url: string; icon: string }[];
 }
 
 const { socials } = Astro.props;
+const t = useTranslations(getLang(Astro.currentLocale));
 
 const formatSocialName = (name: string): string => {
   const nameMap: Record<string, string> = {
@@ -25,7 +27,7 @@ const formatSocialName = (name: string): string => {
           href={social.url}
           target="_blank"
           rel="noopener"
-          aria-label={`Odwiedź mój profil na ${formatSocialName(social.name)}`}
+          aria-label={`${t("contact.socialAria")} ${formatSocialName(social.name)}`}
           data-social-name={social.name}
           class="social-link inline-flex min-h-[44px] min-w-[44px] items-center justify-center transition-all duration-150 active:scale-95 motion-reduce:transition-none motion-reduce:active:scale-100"
         >

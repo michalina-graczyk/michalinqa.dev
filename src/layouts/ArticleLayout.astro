@@ -3,6 +3,7 @@ import Layout from "./Layout.astro";
 import BackToTop from "@components/ui/BackToTop.astro";
 import { Icon } from "astro-icon/components";
 import { getLanguageFlag } from "@lib/blog";
+import { getLang, languages, localizePath, useTranslations } from "@i18n/utils";
 
 export interface Props {
   title: string;
@@ -13,15 +14,34 @@ export interface Props {
   tags?: string[];
   devtoUrl?: string;
   canonicalUrl?: string;
+  /** URL of the original post when this post is a translation. */
+  originalUrl?: string;
+  /** See `alternates` in `Layout.astro`. */
+  alternates?: boolean;
 }
 
-const { title, date, excerpt, readingTime, lang, tags, devtoUrl, canonicalUrl } = Astro.props;
+const {
+  title,
+  date,
+  excerpt,
+  readingTime,
+  lang,
+  tags,
+  devtoUrl,
+  canonicalUrl,
+  originalUrl,
+  alternates = true,
+} = Astro.props;
+
+const uiLang = getLang(Astro.currentLocale);
+const t = useTranslations(uiLang);
+const blogPath = localizePath("/blog", uiLang);
 
 const devtoUrlWithUtm = devtoUrl
   ? `${devtoUrl}?utm_source=michalinqa.dev&utm_medium=blog&utm_campaign=cross-post`
   : null;
 
-const formattedDate = date.toLocaleDateString("pl-PL", {
+const formattedDate = date.toLocaleDateString(t("meta.dateLocale"), {
   year: "numeric",
   month: "long",
   day: "numeric",
@@ -54,18 +74,25 @@ const articleSchema = {
 };
 ---
 
-<Layout title={`${title} | Blog`} description={excerpt} type="article" canonical={canonicalUrl} lang={lang}>
+<Layout
+  title={`${title} | Blog`}
+  description={excerpt}
+  type="article"
+  canonical={canonicalUrl}
+  lang={lang}
+  alternates={alternates}
+>
   <script type="application/ld+json" set:html={JSON.stringify(articleSchema)} />
   <main id="main-content" class="mb-20">
     <article class="mx-auto max-w-3xl px-4 py-8">
       <header class="mb-10">
         <div class="mb-6">
           <a
-            href="/blog"
+            href={blogPath}
             class="inline-flex items-center gap-2 text-sm text-gray-600 transition-colors hover:text-orange dark:text-gray-400 dark:hover:text-orange"
           >
             <Icon name="mdi:arrow-left" class="h-4 w-4" />
-            Wróć do bloga
+            {t("blog.back")}
           </a>
         </div>
 
@@ -82,10 +109,10 @@ const articleSchema = {
           <span class="text-orange" aria-hidden="true">|</span>
           <div class="flex items-center gap-1.5">
             <Icon name="mdi:clock-outline" class="h-4 w-4 text-orange" />
-            <span>{readingTime} min czytania</span>
+            <span>{readingTime} {t("blog.readingTime")}</span>
           </div>
           <span class="text-orange" aria-hidden="true">|</span>
-          <span class="text-base" title={lang === "pl" ? "Polski" : "English"}>
+          <span class="text-base" title={languages[lang]}>
             {getLanguageFlag(lang)}
           </span>
         </div>
@@ -99,6 +126,24 @@ const articleSchema = {
                 </span>
               ))}
             </div>
+          )
+        }
+
+        {
+          originalUrl && (
+            <p
+              data-testid="translation-note"
+              class="mt-5 text-sm text-gray-600 italic dark:text-gray-400"
+            >
+              {t("blog.translatedNote")}{" "}
+              <a
+                href={originalUrl}
+                hreflang="pl"
+                class="text-orange underline-offset-2 hover:underline"
+              >
+                {t("blog.translatedLink")}
+              </a>
+            </p>
           )
         }
       </header>
@@ -116,10 +161,10 @@ const articleSchema = {
               </div>
               <div class="flex-1">
                 <p class="mb-2 font-medium text-black dark:text-white">
-                  Ten artykuł został również opublikowany na DEV.to
+                  {t("blog.devtoTitle")}
                 </p>
                 <p class="mb-3 text-sm text-gray-600 dark:text-gray-400">
-                  Dołącz do dyskusji, zostaw komentarz lub reakcję!
+                  {t("blog.devtoText")}
                 </p>
                 <a
                   href={devtoUrlWithUtm}
@@ -127,7 +172,7 @@ const articleSchema = {
                   rel="noopener noreferrer"
                   class="inline-flex items-center gap-2 text-sm font-medium text-orange transition-colors hover:underline"
                 >
-                  Czytaj i dyskutuj na DEV.to
+                  {t("blog.devtoCta")}
                   <Icon name="mdi:arrow-right" class="h-4 w-4" />
                 </a>
               </div>
@@ -138,11 +183,11 @@ const articleSchema = {
 
       <footer class="mt-12 border-t border-gray-200 pt-8 dark:border-gray-700">
         <a
-          href="/blog"
+          href={blogPath}
           class="inline-flex items-center gap-2 font-medium text-orange transition-colors hover:underline"
         >
           <Icon name="mdi:arrow-left" class="h-5 w-5" />
-          Zobacz wszystkie artykuły
+          {t("blog.allArticles")}
         </a>
       </footer>
     </article>

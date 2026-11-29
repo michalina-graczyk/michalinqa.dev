@@ -1,0 +1,14 @@
+---
+import OfferPage from "@views/OfferPage.astro";
+import { getOffersForLang } from "@lib/offers";
+
+export async function getStaticPaths() {
+  const offers = await getOffersForLang("en");
+  return offers.map(({ offer, slug }) => ({
+    params: { slug },
+    props: { offer },
+  }));
+}
+---
+
+<OfferPage {...Astro.props} />

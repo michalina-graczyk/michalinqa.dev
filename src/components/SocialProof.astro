@@ -1,5 +1,9 @@
 ---
 import SectionTitle from "@components/ui/SectionTitle.astro";
+import { getLang, useTranslations } from "@i18n/utils";
+
+const lang = getLang(Astro.currentLocale);
+const tr = useTranslations(lang);
 
 const testimonials = [
   {
@@ -38,7 +42,7 @@ const testimonials = [
   class="w-full py-16 lg:py-24"
 >
   <div class="mx-auto w-full max-w-6xl px-4">
-    <SectionTitle>Co mówią inni</SectionTitle>
+    <SectionTitle>{tr("social.title")}</SectionTitle>
 
     <div class="flex w-full flex-col gap-6 md:flex-row md:gap-8">
       {
@@ -55,7 +59,7 @@ const testimonials = [
                   : "border-gray-300 bg-gray-100 text-gray-600 dark:border-gray-600 dark:bg-gray-700 dark:text-gray-300",
               ]}
             >
-              {t.category === "mentoring" ? "🎓 Mentoring" : "🤝 Collaboration"}
+              {t.category === "mentoring" ? tr("social.mentoring") : tr("social.collaboration")}
             </span>
             <blockquote class="mb-4 mt-4 italic text-black dark:text-white">
               "{t.quote}"
