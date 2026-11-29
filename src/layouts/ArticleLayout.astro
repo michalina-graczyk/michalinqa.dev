@@ -70,7 +70,7 @@ const articleSchema = {
     "@type": "WebPage",
     "@id": articleUrl,
   },
-  inLanguage: lang === "pl" ? "pl-PL" : "en-US",
+  inLanguage: useTranslations(lang)("meta.schemaLocale"),
 };
 ---
 

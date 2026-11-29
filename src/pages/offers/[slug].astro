@@ -4,9 +4,9 @@ import { getOffersForLang } from "@lib/offers";
 
 export async function getStaticPaths() {
   const offers = await getOffersForLang("pl");
-  return offers.map(({ offer, slug }) => ({
-    params: { slug },
-    props: { offer },
+  return offers.map((localized) => ({
+    params: { slug: localized.slug },
+    props: localized,
   }));
 }
 ---

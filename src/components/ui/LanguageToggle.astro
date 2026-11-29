@@ -3,6 +3,7 @@ import { Icon } from "astro-icon/components";
 import {
   getLang,
   languages,
+  stripLangPrefix,
   translatePath,
   useTranslations,
   type Lang,
@@ -11,13 +12,17 @@ import {
 const currentLang = getLang(Astro.currentLocale);
 const t = useTranslations(currentLang);
 const codes = Object.keys(languages) as Lang[];
+// Section IDs (#about, #offers, ...) are the same in both languages only on
+// the homepage. Heading IDs in posts come from the translated heading text,
+// so a hash from a post would point to nothing on the other page.
+const keepHash = stripLangPrefix(Astro.url.pathname) === "/";
 ---
 
 <div
   data-testid="language-toggle"
   class="flex min-h-[44px] items-center"
   role="group"
-  aria-label={t("lang.switchTo")}
+  aria-label={t("lang.label")}
 >
   <!-- A bordered segmented control with a globe icon, so it does not read
        as part of the theme switch next to it. -->
@@ -51,6 +56,7 @@ const codes = Object.keys(languages) as Lang[];
               aria-label={t("lang.switchTo")}
               data-testid={`language-toggle-${code}`}
               data-language-switch={code}
+              data-keep-hash={keepHash ? "" : undefined}
               class="language-switch inline-flex min-h-[32px] min-w-[32px] items-center justify-center rounded-full px-2 text-black uppercase transition-colors duration-200 hover:text-orange motion-reduce:transition-none dark:text-white dark:hover:text-orange"
             >
               {code}
@@ -64,13 +70,15 @@ const codes = Object.keys(languages) as Lang[];
 </div>
 
 <script>
-  // Keep the visitor on the same section after the switch
+  // On the homepage, keep the visitor on the same section after the switch
   // (for example /#offers to /en/#offers).
-  document.querySelectorAll<HTMLAnchorElement>(".language-switch").forEach((link) => {
+  document
+    .querySelectorAll<HTMLAnchorElement>(".language-switch[data-keep-hash]")
+    .forEach((link) => {
     link.addEventListener("click", () => {
       if (window.location.hash) {
         link.hash = window.location.hash;
       }
     });
-  });
+    });
 </script>

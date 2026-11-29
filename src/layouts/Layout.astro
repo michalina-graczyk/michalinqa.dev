@@ -94,10 +94,10 @@ const websiteSchema = {
         },
         optional: {
           description: description,
-          locale: lang === "pl" ? "pl_PL" : "en_US",
+          locale: useTranslations(lang)("meta.ogLocale"),
           localeAlternate: alternateLinks
             .filter((link) => link.hreflang !== lang)
-            .map((link) => (link.hreflang === "pl" ? "pl_PL" : "en_US")),
+            .map((link) => useTranslations(link.hreflang)("meta.ogLocale")),
           siteName: "Michalina Graczyk",
         },
       }}

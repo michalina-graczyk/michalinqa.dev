@@ -18,6 +18,13 @@ export interface LocalizedPost {
   slug: string;
   /** The original post when `post` is a translation. */
   original?: BlogEntry;
+  /**
+   * True when the post exists in both languages: a Polish original with an
+   * English translation. Only then do the Polish and English pages link to
+   * each other with hreflang. An English original or a Polish post with no
+   * translation has one real page only, and the other URL just repeats it.
+   */
+  hasAlternate: boolean;
 }
 
 function isPublished(entry: BlogEntry): boolean {
@@ -52,20 +59,21 @@ export async function getPublishedPosts(): Promise<BlogEntry[]> {
 export async function getPostsForLang(lang: Lang): Promise<LocalizedPost[]> {
   const all = await getCollection("blog", isPublished);
   const originals = all.filter((entry) => !isTranslation(entry));
-  const translations = new Map(
+  const englishTranslations = new Map(
     all
-      .filter((entry) => entry.id.startsWith(`${lang}/`))
+      .filter((entry) => entry.id.startsWith("en/"))
       .map((entry) => [getPostSlug(entry), entry]),
   );
 
   return originals
     .map((original): LocalizedPost => {
       const slug = getPostSlug(original);
-      const translation =
-        lang !== original.data.lang ? translations.get(slug) : undefined;
-      return translation
-        ? { post: translation, slug, original }
-        : { post: original, slug };
+      const english =
+        original.data.lang === "pl" ? englishTranslations.get(slug) : undefined;
+      const hasAlternate = english !== undefined;
+      return lang === "en" && english
+        ? { post: english, slug, original, hasAlternate }
+        : { post: original, slug, hasAlternate };
     })
     .toSorted(
       (a, b) => b.post.data.date.getTime() - a.post.data.date.getTime(),

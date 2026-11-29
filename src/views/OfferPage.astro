@@ -1,13 +1,20 @@
 ---
 import OfferLayout from "@layouts/OfferLayout.astro";
-import { render, type CollectionEntry } from "astro:content";
+import { render } from "astro:content";
+import { getLang } from "@i18n/utils";
+import type { LocalizedOffer } from "@lib/offers";
 
-interface Props {
-  offer: CollectionEntry<"offers">;
-}
+type Props = LocalizedOffer;
 
-const { offer } = Astro.props;
+const { offer, slug, contentLang, hasAlternate } = Astro.props;
 const { Content } = await render(offer);
+
+// On the English site, an offer with no translation shows in Polish. That
+// copy only repeats the Polish page, so it points search engines there.
+const repeatsOriginal = getLang(Astro.currentLocale) !== contentLang;
+const canonical = repeatsOriginal
+  ? new URL(`/offers/${slug}`, Astro.site).href
+  : undefined;
 ---
 
 <OfferLayout
@@ -16,6 +23,9 @@ const { Content } = await render(offer);
   tags={offer.data.tags}
   mode={offer.data.mode}
   waitlistSubject={offer.data.waitlistSubject}
+  contentLang={contentLang}
+  canonical={canonical}
+  alternates={hasAlternate}
 >
   <Content />
 </OfferLayout>
