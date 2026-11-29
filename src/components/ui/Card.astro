@@ -6,6 +6,7 @@ import fallbackImage from "@assets/images/hero.png";
 
 import { Image } from "astro:assets";
 import Tags from "@components/ui/Tags.astro";
+import { getLang, useTranslations } from "@i18n/utils";
 
 interface Props {
   url?: string;
@@ -68,6 +69,7 @@ const {
   orientation = "vertical",
 } = Astro.props;
 
+const t = useTranslations(getLang(Astro.currentLocale));
 const image = slug ? (imageMap[slug] ?? fallbackImage) : fallbackImage;
 const Title = titleTag;
 const isHorizontal = orientation === "horizontal";
@@ -80,7 +82,7 @@ const isHorizontal = orientation === "horizontal";
   >
     <a
       href={url}
-      aria-label={title ? `Zobacz ofertę: ${title}` : "Zobacz szczegóły oferty"}
+      aria-label={title ? `${t("offers.cardAria")} ${title}` : t("offers.cardAriaFallback")}
       class:list={[
         "flex h-full flex-col",
         isHorizontal && "sm:flex-row sm:items-stretch sm:gap-2",

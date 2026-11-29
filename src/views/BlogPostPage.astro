@@ -1,0 +1,39 @@
+---
+import { render } from "astro:content";
+import ArticleLayout from "@layouts/ArticleLayout.astro";
+import NewsletterSignup from "@components/NewsletterSignup.astro";
+import { calculateReadingTime, type LocalizedPost } from "@lib/blog";
+import { getLang } from "@i18n/utils";
+
+type Props = LocalizedPost;
+
+const { post, slug, original } = Astro.props;
+const { Content } = await render(post);
+const readingTime = calculateReadingTime(post.body || "");
+
+const uiLang = getLang(Astro.currentLocale);
+// A post first written in English shows on the English site as it is.
+// That page only repeats the original, so it points search engines to the
+// original URL and gets no hreflang links.
+const repeatsOriginal = !original && uiLang !== "pl";
+const originalPath = `/blog/${slug}`;
+const canonicalUrl =
+  post.data.canonicalUrl ??
+  (repeatsOriginal ? new URL(originalPath, Astro.site).href : undefined);
+---
+
+<ArticleLayout
+  title={post.data.title}
+  date={post.data.date}
+  excerpt={post.data.excerpt}
+  readingTime={readingTime}
+  lang={post.data.lang}
+  tags={post.data.tags}
+  devtoUrl={post.data.devtoUrl}
+  canonicalUrl={canonicalUrl}
+  originalUrl={original ? originalPath : undefined}
+  alternates={!repeatsOriginal}
+>
+  <Content />
+  <NewsletterSignup />
+</ArticleLayout>

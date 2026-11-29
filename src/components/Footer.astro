@@ -1,9 +1,16 @@
+---
+import { getLang, useTranslations } from "@i18n/utils";
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+---
+
 <footer
   data-testid="footer"
   class="p-6 text-center text-sm text-black dark:text-white"
 >
   <p>
-    Copyright © {new Date().getFullYear()}. All rights reserved. Made by <a
+    Copyright © {new Date().getFullYear()}. {t("footer.copyright")} <a
       href="https://github.com/michalina-graczyk"
       target="_blank"
       rel="noopener"
@@ -13,14 +20,14 @@
     </a>
   </p>
   <p>
-    Theme created by <a
+    {t("footer.theme")} <a
       href="https://github.com/veranikabarel"
       target="_blank"
       rel="noopener"
       class="inline-flex min-h-[44px] items-center"
       ><span class="text-orange"> Veranika Kasparevych</span></a
     >
-    & assets designed by
+    {t("footer.assets")}
     <a
       href="https://www.freepik.com"
       target="_blank"
@@ -36,7 +43,7 @@
       class="min-h-[44px] cursor-pointer text-gray-500 underline hover:text-orange"
       data-testid="cookie-settings"
     >
-      Ustawienia analityki
+      {t("footer.cookieSettings")}
     </button>
   </p>
 </footer>

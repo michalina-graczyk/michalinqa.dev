@@ -1,6 +1,7 @@
 ---
 import { tagsWithoutWaitlist } from "@lib/offers";
 import WaitlistBadge from "@components/ui/WaitlistBadge.astro";
+import { getLang, useTranslations } from "@i18n/utils";
 
 export interface Props {
   tags?: string[];
@@ -14,6 +15,7 @@ export interface Props {
 
 const { tags, mode = "booking" } = Astro.props;
 const isWaitlist = mode === "waitlist";
+const t = useTranslations(getLang(Astro.currentLocale));
 const visibleTags = tagsWithoutWaitlist(tags);
 const hasAnything = isWaitlist || visibleTags.length > 0;
 ---
@@ -21,7 +23,7 @@ const hasAnything = isWaitlist || visibleTags.length > 0;
 {
   hasAnything && (
     <div class="mt-2 flex flex-row flex-wrap items-center gap-x-3 gap-y-2">
-      {isWaitlist && <WaitlistBadge label="Waitlista" variant="inline" />}
+      {isWaitlist && <WaitlistBadge label={t("offers.waitlist")} variant="inline" />}
       {visibleTags.map((tag) => (
         <span class="inline-block py-2 text-xs text-black lg:py-1 dark:text-white">
           #{tag}

@@ -1,0 +1,14 @@
+---
+import BlogPostPage from "@views/BlogPostPage.astro";
+import { getPostsForLang } from "@lib/blog";
+
+export async function getStaticPaths() {
+  const posts = await getPostsForLang("en");
+  return posts.map((localized) => ({
+    params: { slug: localized.slug },
+    props: localized,
+  }));
+}
+---
+
+<BlogPostPage {...Astro.props} />

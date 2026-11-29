@@ -59,9 +59,15 @@ for my $i (0..$#lines) {
     add("cudzysłów polski w EN", $ln, "") if $p =~ /[„”]/;
   }
 
-  while ($l =~ /\]\((\/blog\/([^)\/#]+)\/?[^)]*)\)/g) {
-    my ($url, $slug) = ($1, $2);
-    add("martwy link", $ln, $url) unless -e "$blog_dir/$slug.md" || -e "$blog_dir/$slug.mdx";
+  # Translations live in blog/en/. Every original post also has a page
+  # under /en/blog/, so links resolve against the originals folder.
+  (my $root_dir = $blog_dir) =~ s{/en$}{};
+  my $is_translation = $root_dir ne $blog_dir;
+  while ($l =~ /\]\((\/(en\/)?blog\/([^)\/#]+)\/?[^)]*)\)/g) {
+    my ($url, $en, $slug) = ($1, $2, $3);
+    add("martwy link", $ln, $url) unless -e "$root_dir/$slug.md" || -e "$root_dir/$slug.mdx";
+    add("link bez /en", $ln, $url) if $is_translation && !$en;
+    add("link /en w PL", $ln, $url) if !$is_translation && $en;
   }
 
   if ($l =~ /^\s*$/ || $l =~ /^\s*([#>|*-]|\d+\.)/) { $flush->(); next }
