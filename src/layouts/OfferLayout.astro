@@ -22,9 +22,24 @@ export interface Props {
    * it out so the default stays the single source of truth.
    */
   waitlistSubject?: string;
+  /** Language of the offer content. Defaults to the UI language. */
+  contentLang?: "pl" | "en";
+  /** See `canonical` in `Layout.astro`. */
+  canonical?: string;
+  /** See `alternates` in `Layout.astro`. */
+  alternates?: boolean;
 }
 
-const { title, description, tags, mode = "booking", waitlistSubject } = Astro.props;
+const {
+  title,
+  description,
+  tags,
+  mode = "booking",
+  waitlistSubject,
+  contentLang,
+  canonical,
+  alternates = true,
+} = Astro.props;
 
 const lang = getLang(Astro.currentLocale);
 const t = useTranslations(lang);
@@ -58,7 +73,14 @@ const serviceSchema = {
 };
 ---
 
-<Layout title={`${title} | Michalina Graczyk`} description={description} type="website">
+<Layout
+  title={`${title} | Michalina Graczyk`}
+  description={description}
+  type="website"
+  lang={contentLang}
+  canonical={canonical}
+  alternates={alternates}
+>
   <script type="application/ld+json" set:html={JSON.stringify(serviceSchema)} />
   <main id="main-content" class="mb-20">
     <article class="mx-auto max-w-3xl px-4 py-8">

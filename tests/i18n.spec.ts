@@ -136,3 +136,59 @@ test.describe("English content", () => {
     expect(body).toContain("/en/blog/golden-set/");
   });
 });
+
+test.describe("Pages with only one real language version", () => {
+  test("English original at the root URL has no hreflang links", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(`${baseURL}/blog/from-cypress-to-playwright`);
+    await expect(page.locator("link[hreflang]")).toHaveCount(0);
+  });
+
+  test("Translated post keeps hreflang links on the Polish page", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(`${baseURL}/blog/golden-set`);
+    await expect(page.locator('link[hreflang="en"]')).toHaveCount(1);
+  });
+
+  test("English RSS lists only English posts with their real URLs", async ({
+    request,
+    baseURL,
+  }) => {
+    const body = await (await request.get(`${baseURL}/en/rss.xml`)).text();
+    // An English original links to its canonical URL, not the /en/ copy.
+    expect(body).not.toContain("/en/blog/from-cypress-to-playwright");
+    expect(body).toContain("dev.to/saleor/from-cypress-to-playwright");
+    // Polish titles of untranslated posts stay out of the English feed.
+    expect(body).not.toContain("Agent czy skill");
+  });
+});
+
+test.describe("Language toggle details", () => {
+  test("Toggle group has a neutral label", async ({ page, baseURL }) => {
+    await page.goto(baseURL!);
+    await expect(page.getByTestId("language-toggle")).toHaveAttribute(
+      "aria-label",
+      "Język / Language",
+    );
+  });
+
+  test("Toggle keeps the section hash only on the homepage", async ({
+    page,
+    baseURL,
+  }) => {
+    await page.goto(baseURL!);
+    await expect(page.getByTestId("language-toggle-en")).toHaveAttribute(
+      "data-keep-hash",
+      "",
+    );
+
+    await page.goto(`${baseURL}/blog/testing-station-llm-qa-w-praktyce`);
+    await expect(page.getByTestId("language-toggle-en")).not.toHaveAttribute(
+      "data-keep-hash",
+    );
+  });
+});

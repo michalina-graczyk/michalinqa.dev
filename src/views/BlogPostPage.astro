@@ -7,14 +7,14 @@ import { getLang } from "@i18n/utils";
 
 type Props = LocalizedPost;
 
-const { post, slug, original } = Astro.props;
+const { post, slug, original, hasAlternate } = Astro.props;
 const { Content } = await render(post);
 const readingTime = calculateReadingTime(post.body || "");
 
 const uiLang = getLang(Astro.currentLocale);
-// A post first written in English shows on the English site as it is.
-// That page only repeats the original, so it points search engines to the
-// original URL and gets no hreflang links.
+// On the English site, a post with no English translation (an English
+// original, or a Polish post not translated yet) only repeats the page at
+// the root URL. That copy points search engines to the original URL.
 const repeatsOriginal = !original && uiLang !== "pl";
 const originalPath = `/blog/${slug}`;
 const canonicalUrl =
@@ -32,7 +32,7 @@ const canonicalUrl =
   devtoUrl={post.data.devtoUrl}
   canonicalUrl={canonicalUrl}
   originalUrl={original ? originalPath : undefined}
-  alternates={!repeatsOriginal}
+  alternates={hasAlternate}
 >
   <Content />
   <NewsletterSignup />

@@ -9,6 +9,13 @@ export interface LocalizedOffer {
   offer: CollectionEntry<"offers">;
   /** URL slug and image key. It is the same in both languages. */
   slug: string;
+  /** Language of the content of `offer`. */
+  contentLang: Lang;
+  /**
+   * True when the offer has an English translation. Only then do the Polish
+   * and English pages link to each other with hreflang.
+   */
+  hasAlternate: boolean;
 }
 
 /**
@@ -19,15 +26,18 @@ export interface LocalizedOffer {
 export async function getOffersForLang(lang: Lang): Promise<LocalizedOffer[]> {
   const all = await getCollection("offers");
   const originals = all.filter((entry) => !TRANSLATION_PREFIX.test(entry.id));
-  const translations = new Map(
+  const englishTranslations = new Map(
     all
-      .filter((entry) => entry.id.startsWith(`${lang}/`))
+      .filter((entry) => entry.id.startsWith("en/"))
       .map((entry) => [entry.id.replace(TRANSLATION_PREFIX, ""), entry]),
   );
-  return originals.map((offer) => ({
-    offer: translations.get(offer.id) ?? offer,
-    slug: offer.id,
-  }));
+  return originals.map((offer): LocalizedOffer => {
+    const english = englishTranslations.get(offer.id);
+    const hasAlternate = english !== undefined;
+    return lang === "en" && english
+      ? { offer: english, slug: offer.id, contentLang: "en", hasAlternate }
+      : { offer, slug: offer.id, contentLang: "pl", hasAlternate };
+  });
 }
 
 /**

@@ -70,6 +70,19 @@ for my $i (0..$#lines) {
     add("link /en w PL", $ln, $url) if !$is_translation && $en;
   }
 
+  # In a translation, every internal page link must stay on the English site
+  # (/en/...), not only blog links: /cv, /#offers, /offers/... too.
+  # Images (![...](/...)) and files (/rss.xml, /og-image.png) are exempt.
+  if ($is_translation) {
+    while ($l =~ /(?<!!)\[[^\]]*\]\((\/[^)\s]*)\)/g) {
+      my $url = $1;
+      next if $url =~ m{^/en(/|$)};
+      next if $url =~ m{^/blog/};  # already reported above
+      next if $url =~ m{\.[a-z0-9]{2,5}$}i;
+      add("link bez /en", $ln, $url);
+    }
+  }
+
   if ($l =~ /^\s*$/ || $l =~ /^\s*([#>|*-]|\d+\.)/) { $flush->(); next }
   $para_start = $ln unless @para;
   push @para, $p;
