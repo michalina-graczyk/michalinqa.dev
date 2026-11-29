@@ -1,4 +1,34 @@
+import type { CollectionEntry } from "astro:content";
+import { getCollection } from "astro:content";
 import { emailAddress } from "@config/contact";
+import { useTranslations, type Lang } from "@i18n/utils";
+
+const TRANSLATION_PREFIX = /^(en)\//;
+
+export interface LocalizedOffer {
+  offer: CollectionEntry<"offers">;
+  /** URL slug and image key. It is the same in both languages. */
+  slug: string;
+}
+
+/**
+ * Get the offers for one language. Translations live in a subfolder named
+ * after the language (`src/content/offers/en/konsultacje.md`). An offer with
+ * no translation shows in Polish.
+ */
+export async function getOffersForLang(lang: Lang): Promise<LocalizedOffer[]> {
+  const all = await getCollection("offers");
+  const originals = all.filter((entry) => !TRANSLATION_PREFIX.test(entry.id));
+  const translations = new Map(
+    all
+      .filter((entry) => entry.id.startsWith(`${lang}/`))
+      .map((entry) => [entry.id.replace(TRANSLATION_PREFIX, ""), entry]),
+  );
+  return originals.map((offer) => ({
+    offer: translations.get(offer.id) ?? offer,
+    slug: offer.id,
+  }));
+}
 
 /**
  * Shared helpers for the offers collection.
@@ -31,8 +61,8 @@ export function tagsWithoutWaitlist(
  * Default email subject for the waitlist CTA. Used when frontmatter does not
  * override `waitlistSubject`.
  */
-export function buildWaitlistSubject(title: string): string {
-  return `Waitlista - ${title}`;
+export function buildWaitlistSubject(title: string, lang: Lang = "pl"): string {
+  return `${useTranslations(lang)("offers.waitlistSubject")} - ${title}`;
 }
 
 /**
@@ -43,8 +73,12 @@ export function buildWaitlistSubject(title: string): string {
  * artifact / double break in some clients (older Apple Mail, Thunderbird in
  * certain configs). Stick to `\n`.
  */
-export function buildWaitlistMailto(title: string, subject?: string): string {
-  const finalSubject = subject ?? buildWaitlistSubject(title);
-  const body = `Cześć Michalino,\n\nchciał(a)bym dołączyć do listy oczekujących na: ${title}.\n\nKrótko o mnie / czego szukam:\n\n`;
+export function buildWaitlistMailto(
+  title: string,
+  subject?: string,
+  lang: Lang = "pl",
+): string {
+  const finalSubject = subject ?? buildWaitlistSubject(title, lang);
+  const body = useTranslations(lang)("offers.waitlistBody", { title });
   return `mailto:${emailAddress.replace(/^mailto:/, "")}?subject=${encodeURIComponent(finalSubject)}&body=${encodeURIComponent(body)}`;
 }

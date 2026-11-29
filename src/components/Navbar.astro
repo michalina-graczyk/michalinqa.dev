@@ -1,30 +1,24 @@
 ---
+import LanguageToggle from "@components/ui/LanguageToggle.astro";
 import ToggleTheme from "@components/ui/ToggleTheme.astro";
+import { getLang, localizePath, stripLangPrefix, useTranslations } from "@i18n/utils";
 import { Astronav, MenuIcon, MenuItems } from "astro-navbar";
 
-const currentPath = Astro.url.pathname;
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+// Match against the path without the language prefix, so one set of rules
+// covers both languages.
+const currentPath = stripLangPrefix(Astro.url.pathname);
+const homePath = localizePath("/", lang);
 
+// `trackingId` stays in Polish in both languages, so Mixpanel reports keep
+// one value per menu item.
 const menuitems = [
-  {
-    title: "O mnie",
-    path: "/#about",
-  },
-  {
-    title: "Oferta",
-    path: "/#offers",
-  },
-  {
-    title: "Kontakt",
-    path: "/#contact",
-  },
-  {
-    title: "CV",
-    path: "/cv",
-  },
-  {
-    title: "Blog",
-    path: "/blog",
-  },
+  { title: t("nav.about"), trackingId: "O mnie", path: "/#about" },
+  { title: t("nav.offers"), trackingId: "Oferta", path: "/#offers" },
+  { title: t("nav.contact"), trackingId: "Kontakt", path: "/#contact" },
+  { title: t("nav.cv"), trackingId: "CV", path: "/cv" },
+  { title: t("nav.blog"), trackingId: "Blog", path: "/blog" },
 ];
 
 function isActive(itemPath: string): boolean {
@@ -48,7 +42,7 @@ function isActive(itemPath: string): boolean {
   <Astronav>
     <div class="flex w-full items-center justify-between lg:w-auto">
       <a
-        href="/"
+        href={homePath}
         class="nav-brand whitespace-nowrap font-mono text-lg font-bold text-black hover:text-orange dark:text-white dark:hover:text-orange transition-colors duration-200 motion-reduce:transition-none"
       >
         <span class="text-orange">Michalina</span> Graczyk
@@ -65,7 +59,7 @@ function isActive(itemPath: string): boolean {
             return (
               <li>
                 <a
-                  href={item.path}
+                  href={localizePath(item.path, lang)}
                   aria-current={active ? "page" : undefined}
                   class:list={[
                     "nav-item flex min-h-[44px] items-center py-2 lg:min-h-0 lg:px-3",
@@ -73,7 +67,7 @@ function isActive(itemPath: string): boolean {
                     "transition-colors duration-200 motion-reduce:transition-none",
                     active && "border-b-2 border-orange text-orange",
                   ]}
-                  data-nav-item={item.title}
+                  data-nav-item={item.trackingId}
                 >
                   {item.title}
                 </a>
@@ -81,6 +75,7 @@ function isActive(itemPath: string): boolean {
             );
           })
         }
+        <li class="flex items-center lg:px-1"><LanguageToggle /></li>
         <li><ToggleTheme /></li>
       </ul>
     </MenuItems>

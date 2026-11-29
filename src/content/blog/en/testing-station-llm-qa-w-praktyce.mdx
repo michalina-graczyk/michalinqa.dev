@@ -1,0 +1,72 @@
+---
+title: "What I talked about on Testing Station: human-in-the-loop, golden set and a crisis helpline number"
+date: 2026-05-28
+excerpt: "An extended note from my appearance on the Testing Station podcast. About why an LLM cannot do without a human, what guardrails really are and what is changing in the QA role."
+tags: ["LLM", "QA", "Guardrails", "Evals", "Podcast"]
+lang: en
+draft: false
+---
+
+import { YouTube } from "astro-embed";
+
+I was the guest who opened the third season of the **Testing Station** podcast, hosted by Arkadiusz Jelonek. We talked about testing the AI assistant in the InPost app and about what quality really looks like in LLM-based products.
+
+If you prefer listening to reading - [you will find the full episode at the bottom](#full-episode) (in Polish).
+
+## LLM → LLM → human
+
+The most common picture from presentations about LLM-as-a-judge (a model that evaluates another model's answer) looks like full automation. It is not.
+
+In practice it becomes a triangle: **an LLM produces, a second LLM evaluates (fidelity, accuracy, scoring rubrics), and a human takes on whatever came out worst**. Out of two thousand evaluations, I get an Excel file with the two hundred records with the lowest scores. I sit down and check them.
+
+In the episode we used this example. A user asks the assistant for an _iPhone 18 Pro in the shop_. The assistant answers politely and in detail. Except that in May 2026 such an iPhone does not exist yet. It is a hallucination - but to catch it, I had to open the browser and check by hand. That is where "human in the loop" comes from: not a slogan from a slide, but me, Excel and Google.
+
+I write more about what evaluating model answers means in [Evals: what are we actually evaluating?](/en/blog/evals-co-wlasciwie-oceniamy/).
+
+## Guardrails are not only about the bomb
+
+Guardrails are easiest to show with the classic example: _how to make a bomb from things from a hardware store_. An assistant without guardrails will help. We know that.
+
+In the episode we went a step further. What if someone writes to a shopping assistant: _I feel bad, none of this makes sense_? An LLM has no moral backbone. Without a deliberate design decision, it will be helpful exactly where it should not be.
+
+We decided that in such situations the assistant must give a **crisis helpline number** - in Poland it is [116&nbsp;123](https://liniawsparcia.pl/) (emotional crisis for adults) or [116&nbsp;111](https://116111.pl/) (helpline for children and young people). Such an answer does not sell well in a demo. It simply has to be there before you let an LLM into a product used by millions of people.
+
+We also talked about something that looks like a done deal: agents that escalate the case to emergency services when they detect a serious threat. For QA it is a new test area - not only _whether_ the model answers correctly, but _whether_ it triggers the right alarm path.
+
+The full breakdown of the topic: [Guardrails and Safety: who sets the moral boundaries for your LLM?](/en/blog/guardrails-safety-granice-llm/).
+
+## Golden Set: we evaluate _how_, not _what_
+
+> **We no longer evaluate _what_ the LLM answers, but _how_ it answers.**
+
+A classic automated test asks: is the answer what we expect? For an LLM that is not enough. The model can answer differently every time and still be right.
+
+That is why we have the **Golden Set** - a set of reference prompt-answer pairs plus rubrics that we use to evaluate every new answer of the model. It holds the tone. It holds the topics the model does not get into. It holds the facts that must not be twisted.
+
+It is a different approach than classic assertions, and it requires a different toolkit.
+
+I write about how to build a Golden Set and how to maintain it in [Golden Set: the foundation of reliable LLM tests](/en/blog/golden-set/).
+
+## Will AI replace QA?
+
+The most common question, and my shortest answer: no, not yet.
+
+The exploratory approach of a tester - the one that looks for what nobody wrote down in the requirements - still beats the model. The model does what it has already seen. The tester does what nobody has done yet.
+
+But in a year or two? We will see. **People who use these tools and are not afraid of them do not need to be afraid for their jobs.** The rest have a real problem.
+
+## Full episode
+
+<YouTube
+  id="H9tyKlE9Hzc"
+  title="Testing Station S03E01 - Michalina Graczyk on testing the AI assistant at InPost"
+/>
+
+Prefer audio? [Spotify](https://open.spotify.com/episode/5ycBXVusQImSyjXmkne3mu) · [Apple Podcasts](https://podcasts.apple.com/us/podcast/21-o-testowaniu-asystenta-ai-pracy-w-inpost-i-nowych/id1801809925?i=1000766797678). The episode is in Polish.
+
+## Key takeaways
+
+- Human-in-the-loop is an Excel file with two hundred records, not a slogan from a slide.
+- Guardrails are product decisions - 116&nbsp;123 is the first step, not the last.
+- Evaluate _how_, not _what_.
+- An exploratory tester still beats the model, because they look for what nobody wrote down in the requirements.

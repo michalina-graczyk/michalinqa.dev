@@ -1,13 +1,18 @@
 ---
 import Card from "@components/ui/Card.astro";
 import SectionTitle from "@components/ui/SectionTitle.astro";
-import { getCollection } from "astro:content";
+import { getLang, localizePath, useTranslations } from "@i18n/utils";
+import { getOffersForLang } from "@lib/offers";
+
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
 
 // Waitlist offers always sort last. A sold-out card wedged between two
 // bookable ones reads as a hole in the row rather than a deliberate state.
-const allOffers = (await getCollection("offers")).sort(
+const allOffers = (await getOffersForLang(lang)).sort(
   (a, b) =>
-    Number(a.data.mode === "waitlist") - Number(b.data.mode === "waitlist"),
+    Number(a.offer.data.mode === "waitlist") -
+    Number(b.offer.data.mode === "waitlist"),
 );
 
 // The lineup speaks to two different buyers: a company with a budget, and a
@@ -18,20 +23,22 @@ const allOffers = (await getCollection("offers")).sort(
 const groupDefinitions = [
   {
     audience: "team" as const,
-    heading: "Dla zespołów i firm",
-    lead: "Praca z organizacją: audyt procesu jakości i szkolenia dla zespołu. Rozliczenie B2B, praca w Waszym środowisku.",
+    heading: t("offers.teamHeading"),
+    lead: t("offers.teamLead"),
   },
   {
     audience: "individual" as const,
-    heading: "Dla osób indywidualnych",
-    lead: "Praca 1:1 nad Twoją karierą, architekturą testów i codziennym wykorzystaniem AI.",
+    heading: t("offers.individualHeading"),
+    lead: t("offers.individualLead"),
   },
 ];
 
 const groups = groupDefinitions
   .map((group) => ({
     ...group,
-    offers: allOffers.filter((offer) => offer.data.audience === group.audience),
+    offers: allOffers.filter(
+      ({ offer }) => offer.data.audience === group.audience,
+    ),
   }))
   .filter((group) => group.offers.length > 0);
 ---
@@ -41,22 +48,22 @@ const groups = groupDefinitions
   id="offers"
   class="mb-10 flex flex-col items-center justify-center bg-gray-50 py-16 dark:bg-gray-950 lg:mb-0 lg:py-24"
 >
-  <SectionTitle>Oferta</SectionTitle>
+  <SectionTitle>{t("offers.title")}</SectionTitle>
 
   <div class="mx-auto w-full max-w-6xl px-4">
     <p
       class="mx-auto mb-12 max-w-prose text-center text-lg leading-relaxed text-black dark:text-white"
     >
-      Pomagam układać jakość w zespołach, które rosną szybciej niż ich proces
-      testowania - i towarzyszę inżynierom, którzy chcą świadomie poruszać się w
-      QA napędzanym przez AI. Jeśli żaden z formatów nie pasuje, materiały
-      publikuję na{" "}
-      <a href="/blog" class="text-orange underline-offset-4 hover:underline">
-        blogu
+      {t("offers.introBefore")}{" "}
+      <a
+        href={localizePath("/blog", lang)}
+        class="text-orange underline-offset-4 hover:underline"
+      >
+        {t("offers.introBlog")}
       </a>{" "}
-      oraz w{" "}
+      {t("offers.introAnd")}{" "}
       <a href="#contact" class="text-orange underline-offset-4 hover:underline"
-        >newsletterze</a
+        >{t("offers.introNewsletter")}</a
       >.
     </p>
 
@@ -80,10 +87,10 @@ const groups = groupDefinitions
               group.offers.length > 1 ? "sm:grid-cols-2" : "sm:grid-cols-2", // Always use a 2-column grid on sm+ so cards are exactly the same width
             ]}
           >
-            {group.offers.map((offer) => (
+            {group.offers.map(({ offer, slug }) => (
               <Card
-                url={`/offers/${offer.id}`}
-                slug={offer.id}
+                url={localizePath(`/offers/${slug}`, lang)}
+                slug={slug}
                 title={offer.data.title}
                 description={offer.data.description}
                 alt={offer.data.img_alt}

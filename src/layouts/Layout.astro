@@ -3,6 +3,14 @@ import Footer from "@components/Footer.astro";
 import Navbar from "@components/Navbar.astro";
 import ConsentBanner from "@components/ConsentBanner.astro";
 import { SEO } from "astro-seo";
+import {
+  getLang,
+  languages,
+  localizePath,
+  stripLangPrefix,
+  useTranslations,
+  type Lang,
+} from "@i18n/utils";
 
 // Tailwind CSS v4 (CSS-first configuration)
 import "../styles/global.css";
@@ -22,28 +30,43 @@ export interface LayoutProps {
   canonical?: string;
   noindex?: boolean;
   nofollow?: boolean;
-  lang?: "pl" | "en";
+  /** Language of the page content. Defaults to the UI language of the URL. */
+  lang?: Lang;
+  /**
+   * Set to `false` when the page has no real counterpart in the other
+   * language (for example, an English post on the English site that only
+   * repeats the original). The page then gets no hreflang links.
+   */
+  alternates?: boolean;
 }
 
-const defaultTitle =
-  "Michalina Graczyk | Engineering Manager";
-const defaultDescription =
-  "Michalina Graczyk - Engineering Manager w InPost | QA & Test Automation Strategy | AI-driven Testing | LLM Evaluation | Mobile QA";
-const defaultImage = "/og-image.png";
+const uiLang = getLang(Astro.currentLocale);
+const t = useTranslations(uiLang);
 
 const {
-  title = defaultTitle,
-  description = defaultDescription,
-  image = defaultImage,
+  title = t("meta.title"),
+  description = t("meta.description"),
+  image = "/og-image.png",
   type = "website",
   canonical,
   noindex = false,
   nofollow = false,
-  lang = "pl",
+  lang = uiLang,
+  alternates = true,
 } = Astro.props as LayoutProps;
 
 const canonicalURL = canonical || Astro.url.href;
 const imageURL = new URL(image, Astro.site).href;
+
+const basePath = stripLangPrefix(Astro.url.pathname);
+const alternateLinks = alternates
+  ? (Object.keys(languages) as Lang[]).map((code) => ({
+      hreflang: code,
+      href: new URL(localizePath(basePath, code), Astro.site).href,
+    }))
+  : [];
+const xDefaultHref = new URL(basePath, Astro.site).href;
+const rssHref = localizePath("/rss.xml", uiLang);
 
 const websiteSchema = {
   "@context": "https://schema.org",
@@ -72,6 +95,9 @@ const websiteSchema = {
         optional: {
           description: description,
           locale: lang === "pl" ? "pl_PL" : "en_US",
+          localeAlternate: alternateLinks
+            .filter((link) => link.hreflang !== lang)
+            .map((link) => (link.hreflang === "pl" ? "pl_PL" : "en_US")),
           siteName: "Michalina Graczyk",
         },
       }}
@@ -85,6 +111,21 @@ const websiteSchema = {
       }}
     />
     <meta charset="UTF-8" />
+    <script is:inline>
+      // Apply the saved theme before the first paint. Without this, every
+      // new page (for example after a language switch) renders light first
+      // and then flashes to dark.
+      (function () {
+        try {
+          var theme = localStorage.getItem("theme");
+          var isDark =
+            theme === "dark" ||
+            (!theme &&
+              window.matchMedia("(prefers-color-scheme: dark)").matches);
+          if (isDark) document.documentElement.classList.add("dark");
+        } catch (e) {}
+      })();
+    </script>
     <meta name="viewport" content="width=device-width" />
     <meta http-equiv="X-UA-Compatible" content="IE=edge" />
     <meta name="generator" content={Astro.generator} />
@@ -92,15 +133,25 @@ const websiteSchema = {
     <link
       rel="alternate"
       type="application/rss+xml"
-      title="Michalina Graczyk - Blog"
-      href="/rss.xml"
+      title={t("blog.rssTitle")}
+      href={rssHref}
     />
+    {
+      alternateLinks.map((link) => (
+        <link rel="alternate" hreflang={link.hreflang} href={link.href} />
+      ))
+    }
+    {
+      alternateLinks.length > 0 && (
+        <link rel="alternate" hreflang="x-default" href={xDefaultHref} />
+      )
+    }
     <script type="application/ld+json" set:html={JSON.stringify(websiteSchema)} />
   </head>
   <body
     class="mx-auto max-w-screen-xl bg-white px-5 font-sans text-white dark:bg-black xs:text-[16px] md:text-[18px]"
   >
-    <a href="#main-content" class="skip-link">Przejdź do głównej treści</a>
+    <a href="#main-content" class="skip-link">{t("meta.skipLink")}</a>
     <Navbar />
     <slot />
     <Footer />

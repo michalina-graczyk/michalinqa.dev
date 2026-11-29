@@ -1,20 +1,44 @@
+---
+import { Icon } from "astro-icon/components";
+import { getLang, useTranslations } from "@i18n/utils";
+
+const t = useTranslations(getLang(Astro.currentLocale));
+---
+
 <div class="theme-switch-wrapper md:flex md:items-center">
   <label
     data-testid="theme-switch"
     class="theme-switch relative flex min-h-[44px] min-w-[44px] cursor-pointer items-center justify-center"
     for="checkbox"
-    aria-label="Przełącz na tryb ciemny"
+    aria-label={t("theme.toDark")}
+    data-label-dark={t("theme.toDark")}
+    data-label-light={t("theme.toLight")}
   >
     <input type="checkbox" id="checkbox" class="hidden" />
     <div
-      class="slider relative h-[34px] w-[60px] rounded-full bg-black before:absolute before:bottom-[4px] before:left-[4px] before:h-[26px] before:w-[26px] before:rounded-full before:bg-orange before:transition-[0.4s] motion-reduce:before:transition-none dark:bg-white"
+      class="slider relative h-[34px] w-[60px] rounded-full bg-black before:absolute before:bottom-[4px] before:left-[4px] before:h-[26px] before:w-[26px] before:rounded-full before:bg-orange before:z-10 before:transition-[0.4s] motion-reduce:before:transition-none dark:bg-white"
     >
+      <!-- Sun and moon show what the switch does. The knob covers the icon
+           of the active mode, so the visible icon is the mode you switch to. -->
+      <Icon
+        name="mdi:white-balance-sunny"
+        class="absolute top-1/2 left-[8px] h-[18px] w-[18px] -translate-y-1/2 text-black"
+        aria-hidden="true"
+      />
+      <Icon
+        name="mdi:weather-night"
+        class="absolute top-1/2 right-[8px] h-[18px] w-[18px] -translate-y-1/2 text-white"
+        aria-hidden="true"
+      />
     </div>
   </label>
 </div>
 
 <style>
-  input:checked + .slider:before {
+  /* The knob position follows the `dark` class on <html>, which the inline
+     script in Layout.astro sets before the first paint. So the knob is in
+     the right place at once and does not slide on page load. */
+  :global(.dark) .slider:before {
     transform: translateX(26px);
   }
 </style>
@@ -27,10 +51,13 @@
     const label = document.querySelector('.theme-switch') as HTMLLabelElement;
 
     const updateAriaLabel = () => {
+      // Keep the knob position in sync with the active theme. Without this,
+      // a dark theme from the OS setting leaves the knob on the light side.
+      button.checked = document.documentElement.classList.contains("dark");
       if (document.documentElement.classList.contains("dark")) {
-        label.setAttribute("aria-label", "Przełącz na tryb jasny");
+        label.setAttribute("aria-label", label.dataset.labelLight ?? "");
       } else {
-        label.setAttribute("aria-label", "Przełącz na tryb ciemny");
+        label.setAttribute("aria-label", label.dataset.labelDark ?? "");
       }
     };
 
@@ -54,13 +81,9 @@
       updateAriaLabel();
     };
 
-    if (
-      localStorage.theme === "dark" ||
-      (!("theme" in localStorage) &&
-        window.matchMedia("(prefers-color-scheme: dark)").matches)
-    ) {
-      switchTheme();
-    }
+    // The inline script in Layout.astro already applied the saved theme
+    // before the first paint. Here we only sync the switch with it.
+    updateAriaLabel();
 
     button.addEventListener("click", () => {
       switchTheme();

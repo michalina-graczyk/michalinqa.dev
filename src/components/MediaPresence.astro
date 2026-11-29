@@ -1,9 +1,12 @@
 ---
 import { Icon } from "astro-icon/components";
 import SectionTitle from "@components/ui/SectionTitle.astro";
-import cvData from "@data/cv.json";
+import { getCvData } from "@lib/cv";
+import { getLang, useTranslations } from "@i18n/utils";
 
-const talks = cvData.talks ?? [];
+const lang = getLang(Astro.currentLocale);
+const t = useTranslations(lang);
+const talks = getCvData(lang).talks ?? [];
 
 function isYouTubeUrl(url: string): boolean {
   return url.includes("youtube.com") || url.includes("youtu.be");
@@ -26,9 +29,9 @@ function getYouTubeId(url: string): string | null {
     >
       <div class="mx-auto w-full max-w-6xl px-4">
         <SectionTitle>
-          Usłyszysz mnie też w
+          {t("media.title")}
           <Fragment slot="subtitle">
-            Wideo i podcasty o testowaniu, AI i jakości
+            {t("media.subtitle")}
           </Fragment>
         </SectionTitle>
 

@@ -1,0 +1,21 @@
+---
+import OfferLayout from "@layouts/OfferLayout.astro";
+import { render, type CollectionEntry } from "astro:content";
+
+interface Props {
+  offer: CollectionEntry<"offers">;
+}
+
+const { offer } = Astro.props;
+const { Content } = await render(offer);
+---
+
+<OfferLayout
+  title={offer.data.title}
+  description={offer.data.description}
+  tags={offer.data.tags}
+  mode={offer.data.mode}
+  waitlistSubject={offer.data.waitlistSubject}
+>
+  <Content />
+</OfferLayout>

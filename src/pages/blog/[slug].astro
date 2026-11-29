@@ -1,33 +1,14 @@
 ---
-import { render } from "astro:content";
-import ArticleLayout from "@layouts/ArticleLayout.astro";
-import NewsletterSignup from "@components/NewsletterSignup.astro";
-import { getPublishedPosts, calculateReadingTime } from "@lib/blog";
+import BlogPostPage from "@views/BlogPostPage.astro";
+import { getPostsForLang } from "@lib/blog";
 
 export async function getStaticPaths() {
-  const posts = await getPublishedPosts();
-
-  return posts.map((post) => ({
-    params: { slug: post.id },
-    props: { post },
+  const posts = await getPostsForLang("pl");
+  return posts.map((localized) => ({
+    params: { slug: localized.slug },
+    props: localized,
   }));
 }
-
-const { post } = Astro.props;
-const { Content } = await render(post);
-const readingTime = calculateReadingTime(post.body || "");
 ---
 
-<ArticleLayout
-  title={post.data.title}
-  date={post.data.date}
-  excerpt={post.data.excerpt}
-  readingTime={readingTime}
-  lang={post.data.lang}
-  tags={post.data.tags}
-  devtoUrl={post.data.devtoUrl}
-  canonicalUrl={post.data.canonicalUrl}
->
-  <Content />
-  <NewsletterSignup />
-</ArticleLayout>
+<BlogPostPage {...Astro.props} />
